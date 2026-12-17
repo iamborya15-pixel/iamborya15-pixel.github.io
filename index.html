@@ -24,7 +24,7 @@ header span{color:#8d7cff}
  position:absolute;width:100%;height:100%;
  object-fit:contain;inset:0
 }
-#video{display:none;transform:scaleX(-1)}
+#video{display:none;transform:none}
 #photo{display:none}
 #edges{display:none;pointer-events:none}
 #draw{touch-action:none}
@@ -267,10 +267,10 @@ function makeEdges(){
     const i=p*4;
 
     // Тёмно-серый контур
-    image.data[i]=85;
-    image.data[i+1]=85;
-    image.data[i+2]=85;
-
+ image.data[i]=85;
+image.data[i+1]=85;
+image.data[i+2]=85;
+image.data[i+3]=Math.min(255,(strength-threshold)*2.5);
     image.data[i+3]=Math.min(255,(strength-threshold)*2.5);
    }
   }

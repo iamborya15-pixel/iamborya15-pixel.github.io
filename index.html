@@ -7,44 +7,24 @@
 <title>NEO DRAWING</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#0b0d16;color:white;
- font-family:Arial,sans-serif
-}
-header{
- padding:18px;font-size:25px;font-weight:900
-}
+body{margin:0;background:#0b0d16;color:white;font-family:Arial,sans-serif}
+header{padding:18px;font-size:25px;font-weight:900}
 header span{color:#8d7cff}
-#stage{
- height:55vh;min-height:280px;
- position:relative;background:#171b2a;
- overflow:hidden
-}
+#stage{height:55vh;min-height:280px;position:relative;background:#171b2a;overflow:hidden}
 #video,#photo,#edges,#draw{
- position:absolute;width:100%;height:100%;
- object-fit:contain;inset:0
+ position:absolute;width:100%;height:100%;object-fit:contain;inset:0
 }
+/* КАМЕРА БЕЗ ЗЕРКАЛЬНОГО ОТРАЖЕНИЯ */
 #video{display:none;transform:none}
 #photo{display:none}
 #edges{display:none;pointer-events:none}
 #draw{touch-action:none}
 .controls{padding:14px;background:#171b2a}
-button,.upload{
- display:inline-block;background:#292e45;
- color:white;border:0;border-radius:12px;
- padding:12px;margin:4px;font-weight:bold;
- cursor:pointer
-}
+button,.upload{display:inline-block;background:#292e45;color:white;border:0;border-radius:12px;padding:12px;margin:4px;font-weight:bold;cursor:pointer}
 .primary{background:#806eff}
 input[type=file]{display:none}
-.setting{
- display:flex;align-items:center;gap:10px;
- margin:13px 4px
-}
-.setting label{
- width:125px;font-size:12px;color:#ccc;
- flex-shrink:0
-}
+.setting{display:flex;align-items:center;gap:10px;margin:13px 4px}
+.setting label{width:125px;font-size:12px;color:#ccc;flex-shrink:0}
 .setting input[type=range]{flex:1;min-width:0}
 #status{font-size:12px;color:#aaa;margin:12px 4px}
 </style>
@@ -61,7 +41,6 @@ input[type=file]{display:none}
 </div>
 
 <div class="controls">
-
 <button class="primary" onclick="startCamera()">📷 Камера</button>
 <button onclick="stopCamera()">Выключить камеру</button>
 
@@ -77,23 +56,19 @@ input[type=file]{display:none}
 <label>Цвет кисти</label>
 <input type="color" id="color" value="#ffffff">
 </div>
-
 <div class="setting">
 <label>Размер кисти</label>
 <input type="range" id="size" min="1" max="30" value="5">
 </div>
-
 <div class="setting">
 <label>Прозрачность контура</label>
 <input type="range" id="edgeAlpha" min="5" max="100" value="40">
 <span id="alphaText">40%</span>
 </div>
-
 <div class="setting">
 <label>Детализация</label>
 <input type="range" id="threshold" min="10" max="150" value="55">
 </div>
-
 <div class="setting">
 <label>Прозрачность кисти</label>
 <input type="range" id="opacity" min="10" max="100" value="100">
@@ -103,9 +78,7 @@ input[type=file]{display:none}
 <button onclick="clearDraw()">Очистить</button>
 <button onclick="saveImage()">💾 Сохранить PNG</button>
 
-<div id="status">
-Загрузи изображение и нажми «Выделить контур».
-</div>
+<div id="status">Загрузи изображение и нажми «Выделить контур».</div>
 </div>
 
 <script>
@@ -113,7 +86,6 @@ const video=document.querySelector('#video');
 const photo=document.querySelector('#photo');
 const draw=document.querySelector('#draw');
 const edges=document.querySelector('#edges');
-
 const ctx=draw.getContext('2d');
 const ex=edges.getContext('2d');
 
@@ -126,7 +98,6 @@ let photoVisible=true;
 function resize(){
  const r=document.querySelector('#stage').getBoundingClientRect();
  const d=devicePixelRatio||1;
-
  [draw,edges].forEach(c=>{
   c.width=r.width*d;
   c.height=r.height*d;
@@ -134,24 +105,18 @@ function resize(){
   c.style.height=r.height+'px';
   c.getContext('2d').setTransform(d,0,0,d,0,0);
  });
-
  redraw();
  renderEdges();
 }
 
-new ResizeObserver(resize).observe(
- document.querySelector('#stage')
-);
+new ResizeObserver(resize).observe(document.querySelector('#stage'));
 window.addEventListener('resize',resize);
 
 // КАМЕРА
 
 async function startCamera(){
  try{
-  if(!navigator.mediaDevices?.getUserMedia){
-   throw Error('Для камеры нужен HTTPS');
-  }
-
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('Для камеры нужен HTTPS');
   if(stream)stopCamera();
 
   stream=await navigator.mediaDevices.getUserMedia({
@@ -162,9 +127,7 @@ async function startCamera(){
   video.srcObject=stream;
   await video.play();
   video.style.display='block';
-
   document.querySelector('#status').textContent='Камера включена';
-
  }catch(e){
   document.querySelector('#status').textContent='Ошибка камеры: '+e.message;
  }
@@ -172,7 +135,6 @@ async function startCamera(){
 
 function stopCamera(){
  if(stream)stream.getTracks().forEach(t=>t.stop());
-
  stream=null;
  video.srcObject=null;
  video.style.display='none';
@@ -183,27 +145,18 @@ function stopCamera(){
 document.querySelector('#file').onchange=e=>{
  const file=e.target.files[0];
  if(!file)return;
-
- if(!file.type.startsWith('image/')){
-  alert('Выбери изображение');
-  return;
- }
+ if(!file.type.startsWith('image/')){alert('Выбери изображение');return;}
 
  const url=URL.createObjectURL(file);
-
  photo.onload=()=>{
   photo.style.display='block';
   photoVisible=true;
   edgeCanvas=null;
   ex.clearRect(0,0,edges.width,edges.height);
   edges.style.display='none';
-
-  document.querySelector('#status').textContent=
-   'Фото загружено! Теперь выдели контур.';
-
+  document.querySelector('#status').textContent='Фото загружено! Теперь выдели контур.';
   URL.revokeObjectURL(url);
  };
-
  photo.src=url;
 };
 
@@ -211,25 +164,19 @@ document.querySelector('#file').onchange=e=>{
 
 function makeEdges(){
  if(!photo.naturalWidth){
-  document.querySelector('#status').textContent=
-   'Сначала загрузи изображение!';
+  document.querySelector('#status').textContent='Сначала загрузи изображение!';
   return;
  }
 
  document.querySelector('#status').textContent='Обрабатываю изображение...';
 
  const max=850;
- const scale=Math.min(
-  1,max/Math.max(photo.naturalWidth,photo.naturalHeight)
- );
-
+ const scale=Math.min(1,max/Math.max(photo.naturalWidth,photo.naturalHeight));
  const w=Math.round(photo.naturalWidth*scale);
  const h=Math.round(photo.naturalHeight*scale);
 
  const temp=document.createElement('canvas');
- temp.width=w;
- temp.height=h;
-
+ temp.width=w;temp.height=h;
  const t=temp.getContext('2d',{willReadFrequently:true});
  t.drawImage(photo,0,0,w,h);
 
@@ -241,9 +188,7 @@ function makeEdges(){
  }
 
  const result=document.createElement('canvas');
- result.width=w;
- result.height=h;
-
+ result.width=w;result.height=h;
  const c=result.getContext('2d');
  const image=c.createImageData(w,h);
  const threshold=+document.querySelector('#threshold').value;
@@ -251,56 +196,38 @@ function makeEdges(){
  for(let y=1;y<h-1;y++){
   for(let x=1;x<w-1;x++){
    const p=y*w+x;
-
-   const gx=
-    -gray[p-w-1]+gray[p-w+1]
-    -2*gray[p-1]+2*gray[p+1]
-    -gray[p+w-1]+gray[p+w+1];
-
-   const gy=
-    -gray[p-w-1]-2*gray[p-w]-gray[p-w+1]
-    +gray[p+w-1]+2*gray[p+w]+gray[p+w+1];
-
+   const gx=-gray[p-w-1]+gray[p-w+1]-2*gray[p-1]+2*gray[p+1]-gray[p+w-1]+gray[p+w+1];
+   const gy=-gray[p-w-1]-2*gray[p-w]-gray[p-w+1]+gray[p+w-1]+2*gray[p+w]+gray[p+w+1];
    const strength=Math.hypot(gx,gy);
 
    if(strength>threshold){
     const i=p*4;
-
-    // Тёмно-серый контур
- image.data[i]=85;
-image.data[i+1]=85;
-image.data[i+2]=85;
-image.data[i+3]=Math.min(255,(strength-threshold)*2.5);
+    image.data[i]=85;
+    image.data[i+1]=85;
+    image.data[i+2]=85;
     image.data[i+3]=Math.min(255,(strength-threshold)*2.5);
    }
   }
  }
-
  c.putImageData(image,0,0);
  edgeCanvas=result;
  renderEdges();
-
- document.querySelector('#status').textContent=
-  'Контур создан! Теперь можно обводить его.';
+ document.querySelector('#status').textContent='Тёмно-серый контур создан!';
 }
 
 // ОТОБРАЖЕНИЕ КОНТУРА
 
 function renderEdges(){
  if(!edgeCanvas)return;
-
  const w=edges.clientWidth;
  const h=edges.clientHeight;
-
  const scale=Math.min(w/edgeCanvas.width,h/edgeCanvas.height);
  const dw=edgeCanvas.width*scale;
  const dh=edgeCanvas.height*scale;
 
  ex.clearRect(0,0,w,h);
  ex.globalAlpha=+document.querySelector('#edgeAlpha').value/100;
-
  ex.drawImage(edgeCanvas,(w-dw)/2,(h-dh)/2,dw,dh);
-
  ex.globalAlpha=1;
  edges.style.display='block';
 }
@@ -323,24 +250,17 @@ function togglePhoto(){
 
 function point(e){
  const r=draw.getBoundingClientRect();
-
- // Координаты не отражаем: линия следует за пальцем
- return {
-  x:e.clientX-r.left,
-  y:e.clientY-r.top
- };
+ return{x:e.clientX-r.left,y:e.clientY-r.top};
 }
 
 draw.onpointerdown=e=>{
  draw.setPointerCapture(e.pointerId);
-
  active={
   points:[point(e)],
   color:document.querySelector('#color').value,
   size:+document.querySelector('#size').value,
   opacity:+document.querySelector('#opacity').value/100
  };
-
  strokes.push(active);
  redraw();
 };
@@ -351,94 +271,57 @@ draw.onpointermove=e=>{
  redraw();
 };
 
-draw.onpointerup=draw.onpointercancel=()=>{
- active=null;
-};
+draw.onpointerup=draw.onpointercancel=()=>{active=null;};
 
 function redraw(){
  const w=draw.clientWidth;
  const h=draw.clientHeight;
-
  ctx.clearRect(0,0,w,h);
 
  for(const s of strokes){
   if(!s.points.length)continue;
-
   ctx.save();
   ctx.globalAlpha=s.opacity;
   ctx.strokeStyle=s.color;
   ctx.lineWidth=s.size;
   ctx.lineCap='round';
   ctx.lineJoin='round';
-
   ctx.beginPath();
   ctx.moveTo(s.points[0].x,s.points[0].y);
-
-  for(const p of s.points.slice(1)){
-   ctx.lineTo(p.x,p.y);
-  }
-
-  if(s.points.length===1){
-   ctx.lineTo(s.points[0].x+.1,s.points[0].y+.1);
-  }
-
+  for(const p of s.points.slice(1))ctx.lineTo(p.x,p.y);
+  if(s.points.length===1)ctx.lineTo(s.points[0].x+.1,s.points[0].y+.1);
   ctx.stroke();
   ctx.restore();
  }
 }
 
-// ОТМЕНА И ОЧИСТКА
-
-function undo(){
- strokes.pop();
- redraw();
-}
-
-function clearDraw(){
- strokes=[];
- redraw();
-}
+function undo(){strokes.pop();redraw();}
+function clearDraw(){strokes=[];redraw();}
 
 // СОХРАНЕНИЕ
 
 function saveImage(){
  const r=document.querySelector('#stage').getBoundingClientRect();
-
  const out=document.createElement('canvas');
  out.width=r.width*2;
  out.height=r.height*2;
-
  const c=out.getContext('2d');
+
  c.fillStyle='#111';
  c.fillRect(0,0,out.width,out.height);
 
  if(video.style.display!=='none'&&video.videoWidth){
-  const s=Math.max(
-   out.width/video.videoWidth,
-   out.height/video.videoHeight
-  );
-
+  const s=Math.max(out.width/video.videoWidth,out.height/video.videoHeight);
   const w=video.videoWidth*s;
   const h=video.videoHeight*s;
 
-  // Сохраняем камеру в той же зеркальной ориентации,
-  // что и на экране
-  c.save();
-  c.translate(out.width,0);
-  c.scale(-1,1);
-
+  // БЕЗ ЗЕРКАЛЬНОГО ОТРАЖЕНИЯ
   c.drawImage(video,(out.width-w)/2,(out.height-h)/2,w,h);
-  c.restore();
 
  }else if(photo.naturalWidth&&photoVisible){
-  const s=Math.min(
-   out.width/photo.naturalWidth,
-   out.height/photo.naturalHeight
-  );
-
+  const s=Math.min(out.width/photo.naturalWidth,out.height/photo.naturalHeight);
   const w=photo.naturalWidth*s;
   const h=photo.naturalHeight*s;
-
   c.drawImage(photo,(out.width-w)/2,(out.height-h)/2,w,h);
  }
 
@@ -455,5 +338,3 @@ window.addEventListener('beforeunload',stopCamera);
 </script>
 </body>
 </html>
-
-

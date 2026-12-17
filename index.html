@@ -62,10 +62,7 @@ input[type=file]{display:none}
 
 <div class="controls">
 
-<button class="primary" onclick="startCamera()">
-📷 Камера
-</button>
-
+<button class="primary" onclick="startCamera()">📷 Камера</button>
 <button onclick="stopCamera()">Выключить камеру</button>
 
 <label class="upload">
@@ -74,7 +71,6 @@ input[type=file]{display:none}
 </label>
 
 <button onclick="makeEdges()">✧ Выделить контур</button>
-
 <button onclick="togglePhoto()">Фото вкл./выкл.</button>
 
 <div class="setting">
@@ -110,7 +106,6 @@ input[type=file]{display:none}
 <div id="status">
 Загрузи изображение и нажми «Выделить контур».
 </div>
-
 </div>
 
 <script>
@@ -127,8 +122,6 @@ let strokes=[];
 let active=null;
 let edgeCanvas=null;
 let photoVisible=true;
-
-// РАЗМЕР ХОЛСТА
 
 function resize(){
  const r=document.querySelector('#stage').getBoundingClientRect();
@@ -149,7 +142,6 @@ function resize(){
 new ResizeObserver(resize).observe(
  document.querySelector('#stage')
 );
-
 window.addEventListener('resize',resize);
 
 // КАМЕРА
@@ -171,31 +163,25 @@ async function startCamera(){
   await video.play();
   video.style.display='block';
 
-  document.querySelector('#status').textContent=
-   'Камера включена';
+  document.querySelector('#status').textContent='Камера включена';
 
  }catch(e){
-  document.querySelector('#status').textContent=
-   'Ошибка камеры: '+e.message;
+  document.querySelector('#status').textContent='Ошибка камеры: '+e.message;
  }
 }
 
 function stopCamera(){
- if(stream){
-  stream.getTracks().forEach(t=>t.stop());
- }
+ if(stream)stream.getTracks().forEach(t=>t.stop());
 
  stream=null;
  video.srcObject=null;
  video.style.display='none';
 }
 
-// ЗАГРУЗКА ФАЙЛОВ
+// ЗАГРУЗКА ИЗОБРАЖЕНИЯ
 
 document.querySelector('#file').onchange=e=>{
-
  const file=e.target.files[0];
-
  if(!file)return;
 
  if(!file.type.startsWith('image/')){
@@ -208,7 +194,6 @@ document.querySelector('#file').onchange=e=>{
  photo.onload=()=>{
   photo.style.display='block';
   photoVisible=true;
-
   edgeCanvas=null;
   ex.clearRect(0,0,edges.width,edges.height);
   edges.style.display='none';
@@ -222,21 +207,18 @@ document.querySelector('#file').onchange=e=>{
  photo.src=url;
 };
 
-// АВТОМАТИЧЕСКОЕ ВЫДЕЛЕНИЕ КОНТУРА
+// ВЫДЕЛЕНИЕ КОНТУРА
 
 function makeEdges(){
-
  if(!photo.naturalWidth){
   document.querySelector('#status').textContent=
    'Сначала загрузи изображение!';
   return;
  }
 
- document.querySelector('#status').textContent=
-  'Обрабатываю изображение...';
+ document.querySelector('#status').textContent='Обрабатываю изображение...';
 
  const max=850;
-
  const scale=Math.min(
   1,max/Math.max(photo.naturalWidth,photo.naturalHeight)
  );
@@ -248,22 +230,14 @@ function makeEdges(){
  temp.width=w;
  temp.height=h;
 
- const t=temp.getContext('2d',{
-  willReadFrequently:true
- });
-
+ const t=temp.getContext('2d',{willReadFrequently:true});
  t.drawImage(photo,0,0,w,h);
 
  const data=t.getImageData(0,0,w,h).data;
  const gray=new Float32Array(w*h);
 
- // Перевод в оттенки серого
-
  for(let p=0,i=0;p<gray.length;p++,i+=4){
-  gray[p]=
-   0.299*data[i]+
-   0.587*data[i+1]+
-   0.114*data[i+2];
+  gray[p]=0.299*data[i]+0.587*data[i+1]+0.114*data[i+2];
  }
 
  const result=document.createElement('canvas');
@@ -272,16 +246,10 @@ function makeEdges(){
 
  const c=result.getContext('2d');
  const image=c.createImageData(w,h);
-
- const threshold=
-  +document.querySelector('#threshold').value;
-
- // Алгоритм поиска границ Sobel
+ const threshold=+document.querySelector('#threshold').value;
 
  for(let y=1;y<h-1;y++){
-
   for(let x=1;x<w-1;x++){
-
    const p=y*w+x;
 
    const gx=
@@ -296,24 +264,20 @@ function makeEdges(){
    const strength=Math.hypot(gx,gy);
 
    if(strength>threshold){
-
     const i=p*4;
 
-    image.data[i]=255;
-    image.data[i+1]=255;
-    image.data[i+2]=255;
+    // Тёмно-серый контур
+    image.data[i]=85;
+    image.data[i+1]=85;
+    image.data[i+2]=85;
 
-    image.data[i+3]=Math.min(
-     255,(strength-threshold)*2.5
-    );
+    image.data[i+3]=Math.min(255,(strength-threshold)*2.5);
    }
   }
  }
 
  c.putImageData(image,0,0);
-
  edgeCanvas=result;
-
  renderEdges();
 
  document.querySelector('#status').textContent=
@@ -323,70 +287,44 @@ function makeEdges(){
 // ОТОБРАЖЕНИЕ КОНТУРА
 
 function renderEdges(){
-
  if(!edgeCanvas)return;
 
  const w=edges.clientWidth;
  const h=edges.clientHeight;
 
- const scale=Math.min(
-  w/edgeCanvas.width,
-  h/edgeCanvas.height
- );
-
+ const scale=Math.min(w/edgeCanvas.width,h/edgeCanvas.height);
  const dw=edgeCanvas.width*scale;
  const dh=edgeCanvas.height*scale;
 
  ex.clearRect(0,0,w,h);
+ ex.globalAlpha=+document.querySelector('#edgeAlpha').value/100;
 
- ex.globalAlpha=
-  +document.querySelector('#edgeAlpha').value/100;
-
- ex.drawImage(
-  edgeCanvas,
-  (w-dw)/2,
-  (h-dh)/2,
-  dw,
-  dh
- );
+ ex.drawImage(edgeCanvas,(w-dw)/2,(h-dh)/2,dw,dh);
 
  ex.globalAlpha=1;
-
  edges.style.display='block';
 }
 
-// ПРОЗРАЧНОСТЬ
-
 document.querySelector('#edgeAlpha').oninput=e=>{
-
- document.querySelector('#alphaText').textContent=
-  e.target.value+'%';
-
+ document.querySelector('#alphaText').textContent=e.target.value+'%';
  renderEdges();
 };
-
-// ПЕРЕСОЗДАНИЕ КОНТУРА
 
 document.querySelector('#threshold').onchange=()=>{
  if(photo.naturalWidth)makeEdges();
 };
 
-// СКРЫТЬ ФОТО
-
 function togglePhoto(){
-
  photoVisible=!photoVisible;
-
- photo.style.display=
-  photoVisible&&photo.naturalWidth?'block':'none';
+ photo.style.display=photoVisible&&photo.naturalWidth?'block':'none';
 }
 
 // РИСОВАНИЕ
 
 function point(e){
-
  const r=draw.getBoundingClientRect();
 
+ // Координаты не отражаем: линия следует за пальцем
  return {
   x:e.clientX-r.left,
   y:e.clientY-r.top
@@ -394,7 +332,6 @@ function point(e){
 }
 
 draw.onpointerdown=e=>{
-
  draw.setPointerCapture(e.pointerId);
 
  active={
@@ -405,16 +342,12 @@ draw.onpointerdown=e=>{
  };
 
  strokes.push(active);
-
  redraw();
 };
 
 draw.onpointermove=e=>{
-
  if(!active)return;
-
  active.points.push(point(e));
-
  redraw();
 };
 
@@ -423,18 +356,15 @@ draw.onpointerup=draw.onpointercancel=()=>{
 };
 
 function redraw(){
-
  const w=draw.clientWidth;
  const h=draw.clientHeight;
 
  ctx.clearRect(0,0,w,h);
 
  for(const s of strokes){
-
   if(!s.points.length)continue;
 
   ctx.save();
-
   ctx.globalAlpha=s.opacity;
   ctx.strokeStyle=s.color;
   ctx.lineWidth=s.size;
@@ -442,7 +372,6 @@ function redraw(){
   ctx.lineJoin='round';
 
   ctx.beginPath();
-
   ctx.moveTo(s.points[0].x,s.points[0].y);
 
   for(const p of s.points.slice(1)){
@@ -450,10 +379,7 @@ function redraw(){
   }
 
   if(s.points.length===1){
-   ctx.lineTo(
-    s.points[0].x+.1,
-    s.points[0].y+.1
-   );
+   ctx.lineTo(s.points[0].x+.1,s.points[0].y+.1);
   }
 
   ctx.stroke();
@@ -476,21 +402,17 @@ function clearDraw(){
 // СОХРАНЕНИЕ
 
 function saveImage(){
-
  const r=document.querySelector('#stage').getBoundingClientRect();
 
  const out=document.createElement('canvas');
-
  out.width=r.width*2;
  out.height=r.height*2;
 
  const c=out.getContext('2d');
-
  c.fillStyle='#111';
  c.fillRect(0,0,out.width,out.height);
 
  if(video.style.display!=='none'&&video.videoWidth){
-
   const s=Math.max(
    out.width/video.videoWidth,
    out.height/video.videoHeight
@@ -499,21 +421,16 @@ function saveImage(){
   const w=video.videoWidth*s;
   const h=video.videoHeight*s;
 
+  // Сохраняем камеру в той же зеркальной ориентации,
+  // что и на экране
   c.save();
   c.translate(out.width,0);
   c.scale(-1,1);
 
-  c.drawImage(
-   video,
-   (out.width-w)/2,
-   (out.height-h)/2,
-   w,h
-  );
-
+  c.drawImage(video,(out.width-w)/2,(out.height-h)/2,w,h);
   c.restore();
 
  }else if(photo.naturalWidth&&photoVisible){
-
   const s=Math.min(
    out.width/photo.naturalWidth,
    out.height/photo.naturalHeight
@@ -522,26 +439,21 @@ function saveImage(){
   const w=photo.naturalWidth*s;
   const h=photo.naturalHeight*s;
 
-  c.drawImage(
-   photo,
-   (out.width-w)/2,
-   (out.height-h)/2,
-   w,h
-  );
+  c.drawImage(photo,(out.width-w)/2,(out.height-h)/2,w,h);
  }
 
  c.drawImage(edges,0,0,out.width,out.height);
  c.drawImage(draw,0,0,out.width,out.height);
 
  const a=document.createElement('a');
-
  a.download='neo-drawing.png';
  a.href=out.toDataURL('image/png');
  a.click();
 }
 
 window.addEventListener('beforeunload',stopCamera);
-
 </script>
 </body>
 </html>
+
+

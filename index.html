@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEO DRAWING</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d16;color:white;font-family:Arial,sans-serif}
+header{padding:18px;font-size:23px;font-weight:bold}
+header span{color:#8d7cff}
+#stage{height:65vh;position:relative;background:#171b2a;overflow:hidden}
+video,canvas{position:absolute;width:100%;height:100%;object-fit:cover}
+video{transform:scaleX(-1)}
+canvas{touch-action:none}
+.controls{padding:15px;background:#171b2a}
+button{background:#292e45;color:white;border:0;border-radius:12px;padding:12px;margin:4px;font-weight:bold}
+.primary{background:#806eff}
+input{accent-color:#8d7cff}
+#status{font-size:12px;color:#aaa;margin:10px}
+</style>
+</head>
+<body>
+
+<header>NEO <span>DRAWING</span></header>
+
+<div id="stage">
+<video id="video" autoplay playsinline muted></video>
+<canvas id="canvas"></canvas>
+</div>
+
+<div class="controls">
+<button class="primary" onclick="startCamera()">📷 Включить камеру</button>
+<button onclick="stopCamera()">Выключить</button>
+<button onclick="undo()">↶ Отменить</button>
+<button onclick="clearDrawing()">Очистить</button>
+
+<p>Цвет кисти</p>
+<input type="color" id="color" value="#ffffff">
+
+<p>Размер кисти</p>
+<input type="range" id="size" min="1" max="30" value="5">
+
+<p>Прозрачность</p>
+<input type="range" id="opacity" min="10" max="100" value="100">
+
+<br>
+<button onclick="saveDrawing()">💾 Сохранить рисунок</button>
+<div id="status">Камера выключена</div>
+</div>
+
+<script>
+const video=document.getElementById("video");
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+let stream=null;
+let drawing=false;
+let strokes=[];
+let currentStroke=null;
+
+function resize(){
+ const r=canvas.getBoundingClientRect();
+ const dpr=window.devicePixelRatio||1;
+ canvas.width=r.width*dpr;
+ canvas.height=r.height*dpr;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ redraw();
+}
+
+window.addEventListener("resize",resize);
+resize();
+
+async function startCamera(){
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:{ideal:"environment"}},
+   audio:false
+  });
+  video.srcObject=stream;
+  await video.play();
+  document.getElementById("status").textContent="Камера включена";
+ }catch(error){
+  document.getElementById("status").textContent=
+  "Нет доступа к камере: "+error.message;
+ }
+}
+
+function stopCamera(){
+ if(stream){
+  stream.getTracks().forEach(track=>track.stop());
+  stream=null;
+  video.srcObject=null;
+ }
+ document.getElementById("status").textContent="Камера выключена";
+}
+
+function getPoint(e){
+ const r=canvas.getBoundingClientRect();
+ return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+
+canvas.addEventListener("pointerdown",e=>{
+ drawing=true;
+ canvas.setPointerCapture(e.pointerId);
+ currentStroke={
+  points:[getPoint(e)],
+  color:document.getElementById("color").value,
+  size:+document.getElementById("size").value,
+  opacity:+document.getElementById("opacity").value/100
+ };
+ strokes.push(currentStroke);
+ redraw();
+});
+
+canvas.addEventListener("pointermove",e=>{
+ if(!drawing)return;
+ currentStroke.points.push(getPoint(e));
+ redraw();
+});
+
+function stopDrawing(){drawing=false;currentStroke=null}
+canvas.addEventListener("pointerup",stopDrawing);
+canvas.addEventListener("pointercancel",stopDrawing);
+
+function redraw(){
+ const w=canvas.clientWidth;
+ const h=canvas.clientHeight;
+ ctx.clearRect(0,0,w,h);
+
+ strokes.forEach(s=>{
+  if(!s.points.length)return;
+  ctx.save();
+  ctx.globalAlpha=s.opacity;
+  ctx.strokeStyle=s.color;
+  ctx.lineWidth=s.size;
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  ctx.beginPath();
+  ctx.moveTo(s.points[0].x,s.points[0].y);
+  s.points.forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.stroke();
+  ctx.restore();
+ });
+}
+
+function undo(){
+ strokes.pop();
+ redraw();
+}
+
+function clearDrawing(){
+ strokes=[];
+ redraw();
+}
+
+function saveDrawing(){
+ const link=document.createElement("a");
+ link.download="neo-drawing.png";
+ link.href=canvas.toDataURL("image/png");
+ link.click();
+}
+
+window.addEventListener("beforeunload",stopCamera);
+</script>
+
+</body>
+</html>

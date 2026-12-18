@@ -3,164 +3,84 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#08060d">
-<title>NEO AR</title>
-
-<link rel="icon" href="neocover.png" type="image/png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090711">
+<title>NEO DRAWING</title>
+<link rel="icon" type="image/png" href="neocover.png">
 <link rel="apple-touch-icon" href="neocover.png">
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+  margin:0;background:#090711;color:white;
+  font-family:Arial,sans-serif;
 }
-
-body {
-  margin: 0;
-  background: #08060d;
-  color: white;
-  font-family: Arial, sans-serif;
+header{text-align:center;padding:18px 10px 12px}
+.logo{
+  font-size:34px;font-weight:900;letter-spacing:5px;
+  background:linear-gradient(90deg,#9b4dff,#ff45c8);
+  -webkit-background-clip:text;color:transparent;
 }
-
-header {
-  padding: 20px;
-  text-align: center;
+.subtitle{font-size:10px;letter-spacing:4px;color:#a99bb8}
+main{max-width:750px;margin:auto;padding:0 12px 25px}
+.stage{
+  width:100%;height:min(62vh,650px);
+  min-height:300px;position:relative;overflow:hidden;
+  background:#17131f;border:1px solid #44334f;
+  border-radius:18px;touch-action:pan-y;
 }
-
-.logo {
-  font-size: 38px;
-  font-weight: 900;
-  letter-spacing: 5px;
-  background: linear-gradient(90deg,#a855f7,#ff4fd8);
-  -webkit-background-clip: text;
-  color: transparent;
-  text-shadow: 0 0 25px #a855f766;
+#camera{
+  position:absolute;width:100%;height:100%;
+  object-fit:cover;inset:0;
 }
-
-.subtitle {
-  color: #aaa;
-  font-size: 12px;
-  letter-spacing: 3px;
+#overlay{
+  position:absolute;width:65%;left:17.5%;top:17%;
+  touch-action:none;transform-origin:center center;
+  user-select:none;
 }
-
-main {
-  width: min(100% - 24px, 700px);
-  margin: auto;
+#reference{
+  width:100%;height:auto;display:block;
+  pointer-events:none;opacity:.45;
 }
-
-.stage {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background: #17131d;
-  border: 1px solid #393044;
-  border-radius: 18px;
-  overflow: hidden;
+#contours{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;
 }
-
-#photo {
-  display: none;
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+#empty{
+  position:absolute;inset:0;display:flex;
+  justify-content:center;align-items:center;
+  text-align:center;padding:25px;color:#aaa;
+  pointer-events:none;
 }
-
-#edges {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+#cameraMessage{
+  position:absolute;bottom:10px;left:10px;
+  background:#0009;padding:8px 11px;
+  border-radius:9px;font-size:11px;color:#ddd;
 }
-
-.stage.mirror #photo,
-.stage.mirror #edges {
-  transform: scaleX(-1);
+.controls{
+  background:#17121f;border:1px solid #382a45;
+  border-radius:16px;padding:15px;margin-top:13px;
 }
-
-#gridOverlay {
-  display: none;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, #ffffff30 1px, transparent 1px),
-    linear-gradient(to bottom, #ffffff30 1px, transparent 1px);
-  background-size: 33.333% 33.333%;
+.buttons{display:flex;flex-wrap:wrap;gap:8px}
+button,.upload{
+  border:1px solid #70439a;background:#291b37;
+  color:white;padding:12px 13px;border-radius:10px;
+  font-size:13px;cursor:pointer;
 }
-
-.placeholder {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  color: #82778e;
-  padding: 25px;
+.primary{
+  background:linear-gradient(110deg,#8537ed,#d52db0);
+  border:0;
 }
-
-.controls {
-  margin: 18px 0;
-  padding: 17px;
-  background: #15111c;
-  border: 1px solid #30263a;
-  border-radius: 16px;
+button:active,.upload:active{opacity:.7}
+input[type=file]{display:none}
+.setting{margin-top:17px}
+.setting label{
+  display:flex;justify-content:space-between;
+  font-size:13px;color:#d8cce2;margin-bottom:8px;
 }
-
-button, .upload {
-  border: 1px solid #7543a4;
-  color: white;
-  background: #251831;
-  padding: 13px 15px;
-  border-radius: 11px;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-button:active, .upload:active {
-  transform: scale(.97);
-}
-
-.primary {
-  background: linear-gradient(110deg,#812ee8,#d12eaa);
-  border: none;
-}
-
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-bottom: 18px;
-}
-
-input[type=file] {
-  display: none;
-}
-
-.setting {
-  margin: 16px 0;
-}
-
-.setting label {
-  display: flex;
-  justify-content: space-between;
-  color: #d5c9df;
-  font-size: 13px;
-  margin-bottom: 9px;
-}
-
-input[type=range] {
-  width: 100%;
-  accent-color: #c04cff;
-}
-
-.status {
-  color: #9d8eaa;
-  font-size: 12px;
-  margin-top: 12px;
-}
+input[type=range]{width:100%;accent-color:#c34cff}
+.status{font-size:11px;color:#a99bb8;margin-top:12px}
+.small{font-size:11px;color:#95869f;line-height:1.5;margin-top:12px}
 </style>
 </head>
 
@@ -168,307 +88,372 @@ input[type=range] {
 
 <header>
   <div class="logo">NEO</div>
-  <div class="subtitle">IMAGE CONTOUR STUDIO</div>
+  <div class="subtitle">DRAWING • AR TRACING</div>
 </header>
 
 <main>
 
-  <div class="stage" id="stage">
-    <div class="placeholder" id="placeholder">
-      Загрузи фотографию, чтобы NEO выделил её контуры
-    </div>
+<div class="stage" id="stage">
+  <video id="camera" autoplay playsinline muted></video>
 
-    <img id="photo" alt="Загруженная фотография">
-    <canvas id="edges"></canvas>
-    <div id="gridOverlay"></div>
+  <div id="overlay">
+    <img id="reference" alt="Reference image">
+    <canvas id="contours"></canvas>
   </div>
 
-  <div class="controls">
-
-    <div class="buttons">
-      <label class="upload primary">
-        Загрузить фото
-        <input type="file" id="fileInput" accept="image/*">
-      </label>
-
-      <button id="contourBtn">Контуры: ВКЛ</button>
-      <button id="mirrorBtn">Зеркало</button>
-      <button id="gridBtn">Сетка</button>
-      <button id="saveBtn">Сохранить PNG</button>
-    </div>
-
-    <div class="setting">
-      <label>
-        Прозрачность контуров
-        <span id="opacityValue">65%</span>
-      </label>
-      <input type="range" id="opacity" min="0" max="100" value="65">
-    </div>
-
-    <div class="setting">
-      <label>
-        Чувствительность
-        <span id="thresholdValue">45</span>
-      </label>
-      <input type="range" id="threshold" min="10" max="150" value="45">
-    </div>
-
-    <div class="status" id="status">
-      Ожидание фотографии
-    </div>
-
+  <div id="empty">
+    Включи камеру и загрузи рисунок
   </div>
 
+  <div id="cameraMessage">Камера не включена</div>
+</div>
+
+<div class="controls">
+
+  <div class="buttons">
+    <button class="primary" id="cameraBtn">Включить камеру</button>
+
+    <label class="upload primary">
+      Загрузить рисунок
+      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp">
+    </label>
+
+    <button id="photoBtn">Изображение: ВКЛ</button>
+    <button id="contourBtn">Контуры: ВКЛ</button>
+    <button id="mirrorBtn">Зеркало: ВЫКЛ</button>
+    <button id="resetBtn">Сбросить положение</button>
+  </div>
+
+  <div class="setting">
+    <label>
+      Размер рисунка
+      <span id="sizeValue">65%</span>
+    </label>
+    <input id="size" type="range" min="15" max="150" value="65">
+  </div>
+
+  <div class="setting">
+    <label>
+      Прозрачность рисунка
+      <span id="photoOpacityValue">45%</span>
+    </label>
+    <input id="photoOpacity" type="range" min="0" max="100" value="45">
+  </div>
+
+  <div class="setting">
+    <label>
+      Прозрачность контуров
+      <span id="contourOpacityValue">85%</span>
+    </label>
+    <input id="contourOpacity" type="range" min="0" max="100" value="85">
+  </div>
+
+  <div class="setting">
+    <label>
+      Чувствительность контуров
+      <span id="thresholdValue">45</span>
+    </label>
+    <input id="threshold" type="range" min="10" max="180" value="45">
+  </div>
+
+  <div class="status" id="status">Ожидание запуска</div>
+
+  <div class="small">
+    Перетаскивай рисунок пальцем прямо в окне камеры.
+    Измени его размер ползунком и совмести с листом бумаги.
+  </div>
+
+</div>
 </main>
 
 <script>
-const fileInput = document.getElementById("fileInput");
-const photo = document.getElementById("photo");
-const edges = document.getElementById("edges");
-const stage = document.getElementById("stage");
-const placeholder = document.getElementById("placeholder");
-const gridOverlay = document.getElementById("gridOverlay");
-const status = document.getElementById("status");
+const video=document.getElementById("camera");
+const stage=document.getElementById("stage");
+const overlay=document.getElementById("overlay");
+const reference=document.getElementById("reference");
+const contourCanvas=document.getElementById("contours");
+const contourCtx=contourCanvas.getContext("2d");
+const fileInput=document.getElementById("fileInput");
+const empty=document.getElementById("empty");
+const statusEl=document.getElementById("status");
+const cameraMessage=document.getElementById("cameraMessage");
 
-const opacitySlider = document.getElementById("opacity");
-const thresholdSlider = document.getElementById("threshold");
+let stream=null;
+let imageLoaded=false;
+let photoVisible=true;
+let contoursVisible=true;
+let mirrored=false;
+let photoOpacity=.45;
+let contourOpacity=.85;
+let threshold=45;
+let objectURL=null;
 
-const work = document.createElement("canvas");
-const workCtx = work.getContext("2d", {
-  willReadFrequently: true
-});
+let position={x:17.5,y:17};
+let size=65;
 
-const edgeCtx = edges.getContext("2d");
+let dragging=false;
+let dragStart={x:0,y:0,overlayX:0,overlayY:0};
 
-let imageLoaded = false;
-let contoursOn = true;
-let mirrored = false;
-let gridOn = false;
-let opacity = 0.65;
-let threshold = 45;
+function setStatus(text){
+  statusEl.textContent=text;
+}
 
-function resizeCanvas() {
-  const rect = stage.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
+// CAMERA
+async function startCamera(){
+  try{
+    if(stream){
+      stream.getTracks().forEach(track=>track.stop());
+    }
 
-  edges.width = Math.round(rect.width * dpr);
-  edges.height = Math.round(rect.height * dpr);
+    stream=await navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{
+        facingMode:{ideal:"environment"},
+        width:{ideal:1920},
+        height:{ideal:1080}
+      }
+    });
 
-  edgeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    video.srcObject=stream;
+    await video.play();
 
-  if (imageLoaded) {
-    renderContours();
+    cameraMessage.textContent="Камера работает";
+    document.getElementById("cameraBtn").textContent="Перезапустить камеру";
+    empty.style.display=imageLoaded?"none":"flex";
+
+    setStatus("Камера включена");
+  }catch(error){
+    setStatus("Не удалось включить камеру: "+error.message);
+    cameraMessage.textContent="Нет доступа к камере";
   }
 }
 
-function renderContours() {
-  if (!imageLoaded) return;
+document.getElementById("cameraBtn").addEventListener("click",startCamera);
 
-  const maxSize = 700;
-  const scale = Math.min(
-    1,
-    maxSize / Math.max(photo.naturalWidth, photo.naturalHeight)
-  );
+// IMAGE UPLOAD
+fileInput.addEventListener("change",event=>{
+  const file=event.target.files[0];
+  if(!file)return;
 
-  const width = Math.max(1, Math.round(photo.naturalWidth * scale));
-  const height = Math.max(1, Math.round(photo.naturalHeight * scale));
+  if(objectURL)URL.revokeObjectURL(objectURL);
+  objectURL=URL.createObjectURL(file);
 
-  work.width = width;
-  work.height = height;
+  reference.onload=()=>{
+    imageLoaded=true;
+    empty.style.display="none";
 
-  workCtx.clearRect(0, 0, width, height);
-  workCtx.drawImage(photo, 0, 0, width, height);
+    position={x:17.5,y:17};
+    size=65;
+    document.getElementById("size").value=65;
+    document.getElementById("sizeValue").textContent="65%";
 
-  const image = workCtx.getImageData(0, 0, width, height);
-  const data = image.data;
+    overlay.style.left=position.x+"%";
+    overlay.style.top=position.y+"%";
+    overlay.style.width=size+"%";
 
-  const gray = new Float32Array(width * height);
+    resizeContourCanvas();
+    generateContours();
 
-  for (let i = 0; i < data.length; i += 4) {
-    gray[i / 4] =
-      data[i] * 0.299 +
-      data[i + 1] * 0.587 +
-      data[i + 2] * 0.114;
+    setStatus("Изображение загружено. Контуры готовы.");
+  };
+
+  reference.src=objectURL;
+});
+
+// CONTOUR EXTRACTION FROM UPLOADED IMAGE ONLY
+function resizeContourCanvas(){
+  if(!imageLoaded)return;
+
+  const width=reference.naturalWidth;
+  const height=reference.naturalHeight;
+
+  contourCanvas.width=width;
+  contourCanvas.height=height;
+
+  generateContours();
+}
+
+function generateContours(){
+  if(!imageLoaded)return;
+
+  const width=reference.naturalWidth;
+  const height=reference.naturalHeight;
+
+  const work=document.createElement("canvas");
+  const maxSize=900;
+  const scale=Math.min(1,maxSize/Math.max(width,height));
+
+  work.width=Math.max(1,Math.round(width*scale));
+  work.height=Math.max(1,Math.round(height*scale));
+
+  const ctx=work.getContext("2d",{willReadFrequently:true});
+  ctx.drawImage(reference,0,0,work.width,work.height);
+
+  const img=ctx.getImageData(0,0,work.width,work.height);
+  const data=img.data;
+  const gray=new Float32Array(work.width*work.height);
+
+  for(let i=0;i<data.length;i+=4){
+    gray[i/4]=data[i]*.299+data[i+1]*.587+data[i+2]*.114;
   }
 
-  const output = workCtx.createImageData(width, height);
-  const out = output.data;
+  const result=ctx.createImageData(work.width,work.height);
+  const out=result.data;
+  const w=work.width;
+  const h=work.height;
 
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      const p = y * width + x;
+  for(let y=1;y<h-1;y++){
+    for(let x=1;x<w-1;x++){
+      const p=y*w+x;
 
-      const gx =
-        -gray[p - width - 1] +
-         gray[p - width + 1] +
-        -2 * gray[p - 1] +
-         2 * gray[p + 1] +
-        -gray[p + width - 1] +
-         gray[p + width + 1];
+      const gx=
+        -gray[p-w-1]+gray[p-w+1]
+        -2*gray[p-1]+2*gray[p+1]
+        -gray[p+w-1]+gray[p+w+1];
 
-      const gy =
-        -gray[p - width - 1] -
-         2 * gray[p - width] -
-         gray[p - width + 1] +
-         gray[p + width - 1] +
-         2 * gray[p + width] +
-         gray[p + width + 1];
+      const gy=
+        -gray[p-w-1]-2*gray[p-w]-gray[p-w+1]
+        +gray[p+w-1]+2*gray[p+w]+gray[p+w+1];
 
-      const strength = Math.sqrt(gx * gx + gy * gy);
+      const strength=Math.sqrt(gx*gx+gy*gy);
+      const index=p*4;
 
-      const index = p * 4;
-
-      if (strength > threshold) {
-        out[index] = 65;
-        out[index + 1] = 65;
-        out[index + 2] = 75;
-        out[index + 3] = 255;
-      } else {
-        out[index + 3] = 0;
+      if(strength>threshold){
+        out[index]=65;
+        out[index+1]=65;
+        out[index+2]=75;
+        out[index+3]=255;
       }
     }
   }
 
-  workCtx.putImageData(output, 0, 0);
-  drawToScreen();
+  ctx.putImageData(result,0,0);
+
+  contourCtx.clearRect(0,0,width,height);
+  contourCtx.drawImage(work,0,0,width,height);
+
+  updateVisibility();
 }
 
-function drawToScreen() {
-  const rect = stage.getBoundingClientRect();
-  const width = rect.width;
-  const height = rect.height;
+function updateVisibility(){
+  reference.style.display=photoVisible?"block":"none";
+  reference.style.opacity=photoOpacity;
 
-  edgeCtx.clearRect(0, 0, width, height);
-
-  if (!imageLoaded || !contoursOn) return;
-
-  const scale = Math.min(
-    width / photo.naturalWidth,
-    height / photo.naturalHeight
-  );
-
-  const drawWidth = photo.naturalWidth * scale;
-  const drawHeight = photo.naturalHeight * scale;
-
-  const x = (width - drawWidth) / 2;
-  const y = (height - drawHeight) / 2;
-
-  edgeCtx.globalAlpha = opacity;
-  edgeCtx.drawImage(work, x, y, drawWidth, drawHeight);
-  edgeCtx.globalAlpha = 1;
+  contourCanvas.style.display=contoursVisible?"block":"none";
+  contourCanvas.style.opacity=contourOpacity;
 }
 
-fileInput.addEventListener("change", event => {
-  const file = event.target.files[0];
-  if (!file) return;
+// SLIDERS
+document.getElementById("size").addEventListener("input",event=>{
+  size=Number(event.target.value);
+  overlay.style.width=size+"%";
+  document.getElementById("sizeValue").textContent=size+"%";
+});
 
-  const url = URL.createObjectURL(file);
+document.getElementById("photoOpacity").addEventListener("input",event=>{
+  photoOpacity=Number(event.target.value)/100;
+  document.getElementById("photoOpacityValue").textContent=event.target.value+"%";
+  updateVisibility();
+});
 
-  photo.onload = () => {
-    imageLoaded = true;
-    placeholder.style.display = "none";
-    photo.style.display = "block";
+document.getElementById("contourOpacity").addEventListener("input",event=>{
+  contourOpacity=Number(event.target.value)/100;
+  document.getElementById("contourOpacityValue").textContent=event.target.value+"%";
+  updateVisibility();
+});
 
-    resizeCanvas();
-    renderContours();
+document.getElementById("threshold").addEventListener("input",event=>{
+  threshold=Number(event.target.value);
+  document.getElementById("thresholdValue").textContent=threshold;
+  if(imageLoaded)generateContours();
+});
 
-    status.textContent = "Контуры построены по загруженной фотографии";
+// VISIBILITY
+document.getElementById("photoBtn").addEventListener("click",()=>{
+  photoVisible=!photoVisible;
+  document.getElementById("photoBtn").textContent=
+    "Изображение: "+(photoVisible?"ВКЛ":"ВЫКЛ");
+  updateVisibility();
+});
 
-    URL.revokeObjectURL(url);
+document.getElementById("contourBtn").addEventListener("click",()=>{
+  contoursVisible=!contoursVisible;
+  document.getElementById("contourBtn").textContent=
+    "Контуры: "+(contoursVisible?"ВКЛ":"ВЫКЛ");
+  updateVisibility();
+});
+
+// MIRROR
+document.getElementById("mirrorBtn").addEventListener("click",()=>{
+  mirrored=!mirrored;
+  video.style.transform=mirrored?"scaleX(-1)":"none";
+  document.getElementById("mirrorBtn").textContent=
+    "Зеркало: "+(mirrored?"ВКЛ":"ВЫКЛ");
+});
+
+// RESET
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  position={x:17.5,y:17};
+  size=65;
+
+  overlay.style.left=position.x+"%";
+  overlay.style.top=position.y+"%";
+  overlay.style.width=size+"%";
+
+  document.getElementById("size").value=size;
+  document.getElementById("sizeValue").textContent=size+"%";
+});
+
+// DRAG IMAGE WITH FINGER
+overlay.addEventListener("pointerdown",event=>{
+  if(!imageLoaded)return;
+
+  dragging=true;
+  overlay.setPointerCapture(event.pointerId);
+
+  const rect=stage.getBoundingClientRect();
+
+  dragStart={
+    x:event.clientX,
+    y:event.clientY,
+    overlayX:position.x,
+    overlayY:position.y,
+    stageWidth:rect.width,
+    stageHeight:rect.height
   };
-
-  photo.src = url;
 });
 
-opacitySlider.addEventListener("input", () => {
-  opacity = Number(opacitySlider.value) / 100;
-  document.getElementById("opacityValue").textContent =
-    opacitySlider.value + "%";
+overlay.addEventListener("pointermove",event=>{
+  if(!dragging)return;
 
-  drawToScreen();
+  const dx=(event.clientX-dragStart.x)/dragStart.stageWidth*100;
+  const dy=(event.clientY-dragStart.y)/dragStart.stageHeight*100;
+
+  position.x=dragStart.overlayX+dx;
+  position.y=dragStart.overlayY+dy;
+
+  overlay.style.left=position.x+"%";
+  overlay.style.top=position.y+"%";
 });
 
-thresholdSlider.addEventListener("input", () => {
-  threshold = Number(thresholdSlider.value);
-  document.getElementById("thresholdValue").textContent = threshold;
+function stopDragging(){
+  dragging=false;
+}
 
-  if (imageLoaded) renderContours();
-});
+overlay.addEventListener("pointerup",stopDragging);
+overlay.addEventListener("pointercancel",stopDragging);
 
-document.getElementById("contourBtn").addEventListener("click", () => {
-  contoursOn = !contoursOn;
+// INITIAL STATE
+overlay.style.left=position.x+"%";
+overlay.style.top=position.y+"%";
+overlay.style.width=size+"%";
 
-  document.getElementById("contourBtn").textContent =
-    "Контуры: " + (contoursOn ? "ВКЛ" : "ВЫКЛ");
-
-  drawToScreen();
-});
-
-document.getElementById("mirrorBtn").addEventListener("click", () => {
-  mirrored = !mirrored;
-  stage.classList.toggle("mirror", mirrored);
-});
-
-document.getElementById("gridBtn").addEventListener("click", () => {
-  gridOn = !gridOn;
-  gridOverlay.style.display = gridOn ? "block" : "none";
-});
-
-document.getElementById("saveBtn").addEventListener("click", () => {
-  if (!imageLoaded) {
-    status.textContent = "Сначала загрузи фотографию";
-    return;
-  }
-
-  const canvas = document.createElement("canvas");
-  const width = photo.naturalWidth;
-  const height = photo.naturalHeight;
-
-  canvas.width = width;
-  canvas.height = height;
-
-  const ctx = canvas.getContext("2d");
-
-  if (mirrored) {
-    ctx.translate(width, 0);
-    ctx.scale(-1, 1);
-  }
-
-  ctx.drawImage(photo, 0, 0, width, height);
-
-  if (contoursOn) {
-    ctx.globalAlpha = opacity;
-    ctx.drawImage(work, 0, 0, width, height);
-    ctx.globalAlpha = 1;
-  }
-
-  if (gridOn) {
-    ctx.strokeStyle = "rgba(255,255,255,0.25)";
-    ctx.lineWidth = Math.max(1, width / 1000);
-
-    for (let i = 1; i < 3; i++) {
-      ctx.beginPath();
-      ctx.moveTo(width * i / 3, 0);
-      ctx.lineTo(width * i / 3, height);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(0, height * i / 3);
-      ctx.lineTo(width, height * i / 3);
-      ctx.stroke();
-    }
-  }
-
-  const link = document.createElement("a");
-  link.download = "NEO-contours.png";
-  link.href = canvas.toDataURL("image/png");
-  link.click();
-});
-
-window.addEventListener("resize", resizeCanvas);
-
-resizeCanvas();
+if(!navigator.mediaDevices?.getUserMedia){
+  setStatus("Открой сайт через HTTPS в Safari для доступа к камере.");
+}
 </script>
 
 </body>
 </html>
+
+
